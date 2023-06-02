@@ -36,7 +36,7 @@ class ProcedureAttedancedDetail extends Migration
                 DATE(tbl_t_attedance.time_tta) = dateAttendanced AND
                 tbl_t_attedance.id_tmu NOT IN (SELECT id_tmu FROM tbl_m_schedule)
             ORDER BY
-                tbl_t_attedance.time_tta DESC;
+                dateIndo DESC;
         END
         ";
 

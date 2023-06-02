@@ -15,8 +15,8 @@ class PocedureCsvDate extends Migration
     {
         $procedure = "
         CREATE DEFINER=`root`@`localhost` PROCEDURE IF NOT EXISTS  `csvDate` (IN `p_id` INT)
-            BEGIN
-                SELECT 
+        BEGIN
+            SELECT 
                 tbl_t_attedance.id_tta,
                 tbl_m_user.number_id_tmu as nim,
                 tbl_m_user.name_tmu as name,
@@ -40,15 +40,10 @@ class PocedureCsvDate extends Migration
                     JOIN tbl_m_schedule ON tbl_m_user.id_tmu = tbl_m_schedule.id_tmu
                     WHERE tbl_m_schedule.id_tms = p_id
                 )
-            GROUP BY 
-                tbl_t_attedance.id_tta,
-                tbl_m_user.id_tmu, 
-                WEEK(tbl_t_attedance.time_tta),
-                tbl_m_user.number_id_tmu
             ORDER BY
-                tbl_m_user.class_tmu ASC,
-                tbl_m_user.number_id_tmu ASC;
-    
+                class ASC,
+                nim ASC;
+
         END
         ";
 

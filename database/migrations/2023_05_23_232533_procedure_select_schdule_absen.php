@@ -15,7 +15,7 @@ class ProcedureSelectSchduleAbsen extends Migration
     {
         $procedure = "
         CREATE DEFINER=`root`@`localhost`PROCEDURE IF NOT EXISTS SelectScheduleAbsen(IN schduleAbsen INT)
-            BEGIN
+        BEGIN
             SELECT
                 tbl_m_schedule.id_tms,
                 tbl_m_course.name_tmc AS course,
@@ -29,7 +29,7 @@ class ProcedureSelectSchduleAbsen extends Migration
             JOIN tbl_m_user ON tbl_m_user.id_tmu = tbl_m_schedule.id_tmu
             WHERE
                 tbl_m_schedule.id_tms = schduleAbsen;
-            END
+        END
         ";
 
         DB::unprepared($procedure);

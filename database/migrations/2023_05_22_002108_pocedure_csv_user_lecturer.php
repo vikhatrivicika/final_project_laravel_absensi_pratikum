@@ -33,10 +33,7 @@ class PocedureCsvUserLecturer extends Migration
             JOIN tbl_m_course ON tbl_m_course.id_tmc = tbl_m_schedule.id_tmc
             WHERE
                 tbl_m_schedule.id_tms = p_tms_id
-                AND tbl_m_user.id_tmu = p_tmu_id
-            GROUP BY 
-                tbl_m_user.id_tmu, WEEK(tbl_t_attedance.time_tta),
-        tbl_t_attedance.id_tta;
+                AND tbl_m_user.id_tmu = p_tmu_id;
         END
         ";
 

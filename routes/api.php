@@ -55,6 +55,9 @@ Route::middleware(['dosen.api'])->prefix('dosen')->group(function () {
     Route::get('csv/{id}', [DosenController::class, 'csv_mahasiswa']);
 });
 
-Route::middleware(['cors'])->group(function () {
-    Route::post('/finalproject.vikhatrivicika', 'Controller@finalproject.vikhatrivicika');
-});
+// Route::middleware(['cors'])->group(function () {
+//     Route::get('/finalproject.vikhatrivicika', 'Controller@finalproject.vikhatrivicika');
+// });
+// Route::group(['prefix' => 'api', 'middleware' => 'cors'], function () {
+//     Route::get('dosen/csv/{id}', [DosenController::class, 'csv_mahasiswa']);
+// });

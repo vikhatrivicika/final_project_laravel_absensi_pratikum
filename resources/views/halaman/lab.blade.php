@@ -153,7 +153,7 @@
                                                                 <div class="row">
                                                                     <div class="col">
                                                                         <div class="d-flex justify-content-center">
-                                                                            <div class="img-thumbnail " width="100px">
+                                                                            <div class="img-thumbnail ">
                                                                                 {!! QrCode::size(100)->generate(strval($data->id_tml)) !!}
                                                                             </div>
                                                                         </div>

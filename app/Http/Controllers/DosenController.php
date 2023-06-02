@@ -17,6 +17,9 @@ use App\Helpers\Helpers;
 use App\Models\Lab;
 use App\Models\Mata_Kuliah;
 
+use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
 use Illuminate\Support\Facades\DB;
 
 use Carbon\Carbon;
@@ -414,7 +417,7 @@ class DosenController extends Controller
                             ],
                         ], 500);
                     }
-                }else {
+                } else {
                     return response()->json([
                         'data' => [
                             'msg' => 'failed',
@@ -519,11 +522,86 @@ class DosenController extends Controller
         }
     }
 
+    // public function csv_mahasiswa(Request $request, $id)
+    // {
+
+    //     try {
+
+    //         $cek = false;
+    //         $absen = Jadwal::where('id_tms', $id)->get();
+
+    //         foreach ($absen as $c) {
+    //             if ($c->id_tms == $id) {
+    //                 $cek = true;
+    //                 break;
+    //             }
+    //         }
+    //         if ($cek) {
+    //             $absen = DB::select('CALL csvDate(?)', [$id]);
+
+    //             // Prepare CSV data
+    //             $csvData = [];
+    //             $csvData[] = ['Kelas', 'NIM', 'Nama', 'Mata Kuliah', 'Lab', 'Hari', 'Tanggal', 'Jam']; // Header row
+    //             $nomor_induk = 0;
+    //             $no = 0;
+    //             foreach ($absen as $row) {
+    //                 if ($no == 0 && $nomor_induk == 0) {
+    //                     $csvData[] = [$row->class, $row->nim, $row->name, $row->course, $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
+    //                     $nomor_induk = $row->nim;
+    //                 } elseif ($nomor_induk == $row->nim) {
+    //                     $csvData[] = [' ', ' ', ' ', ' ', $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
+    //                 } else {
+    //                     $csvData[] = [$row->class, $row->nim, $row->name, $row->course, $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
+    //                     $nomor_induk = $row->nim;
+    //                 }
+    //             }
+
+    //             // Create a file pointer
+    //             $output = fopen('php://output', 'w');
+
+    //             // Set CSV headers
+    //             header('Content-Type: text/csv');
+    //             header('Content-Disposition: attachment; filename="data.csv"');
+
+    //             // Output CSV data
+    //             foreach ($csvData as $csvRow) {
+    //                 fputcsv($output, $csvRow);
+    //             }
+
+    //             // Close the file pointer
+    //             fclose($output);
+
+    //             // Terminate the script to prevent Laravel from processing further
+    //             exit;
+    //         }
+
+    //         return response()->json('Jadwal tidak Sesuai', 422);
+    //     } catch (HttpException $e) {
+    //         return response()->json([
+    //             'failed' => 'Halaman tidak ditemukan.'
+    //         ], 404);
+    //     } catch (QueryException $e) {
+    //         return response()->json([
+    //             'failed' => 'Kesalahan Kueri Basis Data'
+    //         ], 500);
+    //     } catch (AuthenticationException $e) {
+    //         return response()->json([
+    //             'failed' => 'Akun tidak Terverifikasi'
+    //         ], 401);
+    //     } catch (ServerException $e) {
+    //         return response()->json([
+    //             'failed' => 'Internal Server Error'
+    //         ], 500);
+    //     }
+
+
+    // }
+
+
+
     public function csv_mahasiswa(Request $request, $id)
     {
-
         try {
-
             $cek = false;
             $absen = Jadwal::where('id_tms', $id)->get();
 
@@ -533,6 +611,7 @@ class DosenController extends Controller
                     break;
                 }
             }
+
             if ($cek) {
                 $absen = DB::select('CALL csvDate(?)', [$id]);
 
@@ -541,6 +620,7 @@ class DosenController extends Controller
                 $csvData[] = ['Kelas', 'NIM', 'Nama', 'Mata Kuliah', 'Lab', 'Hari', 'Tanggal', 'Jam']; // Header row
                 $nomor_induk = 0;
                 $no = 0;
+
                 foreach ($absen as $row) {
                     if ($no == 0 && $nomor_induk == 0) {
                         $csvData[] = [$row->class, $row->nim, $row->name, $row->course, $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
@@ -553,44 +633,43 @@ class DosenController extends Controller
                     }
                 }
 
-                // Create a file pointer
-                $output = fopen('php://output', 'w');
+                // Generate CSV file
+                $fileName = 'data.csv';
+                $filePath = storage_path('app/' . $fileName);
 
-                // Set CSV headers
-                header('Content-Type: text/csv');
-                header('Content-Disposition: attachment; filename="data.csv"');
+                $file = fopen($filePath, 'w');
 
-                // Output CSV data
+                // Write CSV data
                 foreach ($csvData as $csvRow) {
-                    fputcsv($output, $csvRow);
+                    fputcsv($file, $csvRow);
                 }
 
                 // Close the file pointer
-                fclose($output);
+                fclose($file);
 
-                // Terminate the script to prevent Laravel from processing further
-                exit;
+                // Create a streamed response with file download
+                return new StreamedResponse(function () use ($filePath) {
+                    $fileStream = fopen($filePath, 'rb');
+
+                    while (!feof($fileStream) && ($buffer = fread($fileStream, 4096)) !== false) {
+                        echo $buffer;
+                        flush();
+                    }
+
+                    fclose($fileStream);
+                    unlink($filePath);
+                }, Response::HTTP_OK, [
+                        'Content-Type' => 'text/csv',
+                        'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+                    ]);
             }
 
             return response()->json('Jadwal tidak Sesuai', 422);
-        } catch (HttpException $e) {
+        } catch (\Exception $e) {
             return response()->json([
-                'failed' => 'Halaman tidak ditemukan.'
-            ], 404);
-        } catch (QueryException $e) {
-            return response()->json([
-                'failed' => 'Kesalahan Kueri Basis Data'
-            ], 500);
-        } catch (AuthenticationException $e) {
-            return response()->json([
-                'failed' => 'Akun tidak Terverifikasi'
-            ], 401);
-        } catch (ServerException $e) {
-            return response()->json([
-                'failed' => 'Internal Server Error'
+                'failed' => $e->getMessage(),
             ], 500);
         }
-
-
     }
+
 }

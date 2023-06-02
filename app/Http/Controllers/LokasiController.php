@@ -56,11 +56,13 @@ class LokasiController extends Controller
     }
 
     function Hasil($longitude, $latitude)
-        {
-            try {
-                $garis_lokasi = DB::table('tbl_m_location')
-                ->where('status_deactive_tmlo', 0)->get();
+    {
+        try {
+            $garis_lokasi = DB::table('tbl_m_location')
+                ->where('status_deactive_tmlo', 0)
+                ->where('status_deleted_tmlo', 0)->get();
 
+            if ($garis_lokasi->count() > 0) {
                 $array = [];
                 $no = 0;
                 foreach ($garis_lokasi as $data) {
@@ -76,8 +78,11 @@ class LokasiController extends Controller
                 }
 
                 return true;
-            } catch (Exception $e) {
-
             }
+
+            return false;
+        } catch (Exception $e) {
+
         }
+    }
 }

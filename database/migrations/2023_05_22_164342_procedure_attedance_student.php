@@ -15,7 +15,7 @@ class ProcedureAttedanceStudent extends Migration
     {
         DB::unprepared("
         CREATE DEFINER=`root`@`localhost`PROCEDURE IF NOT EXISTS AttedanceStudent (IN id INT)
-            BEGIN
+        BEGIN
                 SELECT
                     tbl_t_attedance.id_tta,
                     tbl_m_user.id_tmu,
@@ -33,8 +33,8 @@ class ProcedureAttedanceStudent extends Migration
                 WHERE
                     tbl_t_attedance.id_tmu = id
                 ORDER BY
-                    tbl_t_attedance.time_tta DESC;
-            END ;");
+                    dateIndo DESC;
+            END");
     }
 
     /**

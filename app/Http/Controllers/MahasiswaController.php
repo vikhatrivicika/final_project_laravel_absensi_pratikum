@@ -370,7 +370,7 @@ class MahasiswaController extends Controller
                 $id_jadwal = $jadwal->id_tms;
                 $nomor_induk = $jadwal->id_tmu;
 
-                $serial = $Absensi->cekSerial($data['serial_number'], $id_jadwal, $data['time_tta'], $decode->id_tmu);
+                $serial = $Absensi->cekSerial($data['serial_number'], $id_jadwal, $data['time_tta'], $nomor_induk);
 
                 $dosen = $Absensi->cekAbsen($id_jadwal, $data['time_tta'], $nomor_induk);
                 $mahasiswa = $Absensi->cekAbsen($id_jadwal, $data['time_tta'], $decode->id_tmu);
