@@ -599,6 +599,79 @@ class DosenController extends Controller
 
 
 
+    // public function csv_mahasiswa(Request $request, $id)
+    // {
+    //     try {
+    //         $cek = false;
+    //         $absen = Jadwal::where('id_tms', $id)->get();
+
+    //         foreach ($absen as $c) {
+    //             if ($c->id_tms == $id) {
+    //                 $cek = true;
+    //                 break;
+    //             }
+    //         }
+
+    //         if ($cek) {
+    //             $absen = DB::select('CALL csvDate(?)', [$id]);
+
+    //             // Prepare CSV data
+    //             $csvData = [];
+    //             $csvData[] = ['Kelas', 'NIM', 'Nama', 'Mata Kuliah', 'Lab', 'Hari', 'Tanggal', 'Jam']; // Header row
+    //             $nomor_induk = 0;
+    //             $no = 0;
+
+    //             foreach ($absen as $row) {
+    //                 if ($no == 0 && $nomor_induk == 0) {
+    //                     $csvData[] = [$row->class, $row->nim, $row->name, $row->course, $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
+    //                     $nomor_induk = $row->nim;
+    //                 } elseif ($nomor_induk == $row->nim) {
+    //                     $csvData[] = [' ', ' ', ' ', ' ', $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
+    //                 } else {
+    //                     $csvData[] = [$row->class, $row->nim, $row->name, $row->course, $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
+    //                     $nomor_induk = $row->nim;
+    //                 }
+    //             }
+
+    //             // Generate CSV file
+    //             $fileName = 'data.csv';
+    //             $filePath = storage_path('app/' . $fileName);
+
+    //             $file = fopen($filePath, 'w');
+
+    //             // Write CSV data
+    //             foreach ($csvData as $csvRow) {
+    //                 fputcsv($file, $csvRow);
+    //             }
+
+    //             // Close the file pointer
+    //             fclose($file);
+
+    //             // Create a streamed response with file download
+    //             return new StreamedResponse(function () use ($filePath) {
+    //                 $fileStream = fopen($filePath, 'rb');
+
+    //                 while (!feof($fileStream) && ($buffer = fread($fileStream, 4096)) !== false) {
+    //                     echo $buffer;
+    //                     flush();
+    //                 }
+
+    //                 fclose($fileStream);
+    //                 unlink($filePath);
+    //             }, Response::HTTP_OK, [
+    //                     'Content-Type' => 'text/csv',
+    //                     'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+    //                 ]);
+    //         }
+
+    //         return response()->json('Jadwal tidak Sesuai', 422);
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'failed' => $e->getMessage(),
+    //         ], 500);
+    //     }
+    // }
+
     public function csv_mahasiswa(Request $request, $id)
     {
         try {
@@ -614,54 +687,12 @@ class DosenController extends Controller
 
             if ($cek) {
                 $absen = DB::select('CALL csvDate(?)', [$id]);
-
-                // Prepare CSV data
-                $csvData = [];
-                $csvData[] = ['Kelas', 'NIM', 'Nama', 'Mata Kuliah', 'Lab', 'Hari', 'Tanggal', 'Jam']; // Header row
-                $nomor_induk = 0;
-                $no = 0;
-
-                foreach ($absen as $row) {
-                    if ($no == 0 && $nomor_induk == 0) {
-                        $csvData[] = [$row->class, $row->nim, $row->name, $row->course, $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
-                        $nomor_induk = $row->nim;
-                    } elseif ($nomor_induk == $row->nim) {
-                        $csvData[] = [' ', ' ', ' ', ' ', $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
-                    } else {
-                        $csvData[] = [$row->class, $row->nim, $row->name, $row->course, $row->lab, $row->dayIndo, $row->dateIndo, $row->hoursIndo]; // Data rows
-                        $nomor_induk = $row->nim;
-                    }
-                }
-
-                // Generate CSV file
-                $fileName = 'data.csv';
-                $filePath = storage_path('app/' . $fileName);
-
-                $file = fopen($filePath, 'w');
-
-                // Write CSV data
-                foreach ($csvData as $csvRow) {
-                    fputcsv($file, $csvRow);
-                }
-
-                // Close the file pointer
-                fclose($file);
-
-                // Create a streamed response with file download
-                return new StreamedResponse(function () use ($filePath) {
-                    $fileStream = fopen($filePath, 'rb');
-
-                    while (!feof($fileStream) && ($buffer = fread($fileStream, 4096)) !== false) {
-                        echo $buffer;
-                        flush();
-                    }
-
-                    fclose($fileStream);
-                    unlink($filePath);
-                }, Response::HTTP_OK, [
-                        'Content-Type' => 'text/csv',
-                        'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-                    ]);
+                return response()->json([
+                    "data" => [
+                        'msg' => "success",
+                        'data' => $absen,
+                    ]
+                ], 200);
             }
 
             return response()->json('Jadwal tidak Sesuai', 422);

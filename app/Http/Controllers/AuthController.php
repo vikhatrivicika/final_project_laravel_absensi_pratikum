@@ -122,6 +122,8 @@ class AuthController extends Controller
                             'msg' => 'berhasil login',
                             'email' => $user->email_tmu,
                             'level' => $user->role_tmu,
+                            'iat' => now()->timestamp,
+                            'exp' => now()->timestamp + 7200
                         ],
                         'token' => "Bearer {$token}"
                     ], 200);

@@ -33,7 +33,7 @@ class ProcedureAttedanceStudent extends Migration
                 WHERE
                     tbl_t_attedance.id_tmu = id
                 ORDER BY
-                    dateIndo DESC;
+                    tbl_t_attedance.time_tta DESC;
             END");
     }
 
