@@ -1,64 +1,224 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Sistem Absensi Pratikum - Final Project Laravel
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API backend untuk sistem absensi pratikum berbasis lokasi dan QR Code, dibangun menggunakan Laravel 8 dengan autentikasi JWT.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Deskripsi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Aplikasi ini merupakan sistem absensi digital untuk kegiatan pratikum di laboratorium. Sistem menggunakan **algoritma Brute Force** untuk validasi lokasi mahasiswa saat melakukan absensi — memastikan mahasiswa berada di dalam area laboratorium sebelum absensi dapat dilakukan.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Fitur Utama
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Fitur | Mahasiswa | Dosen |
+|---|:---:|:---:|
+| Login & Register | v | v |
+| Lihat Profil | v | v |
+| Edit Profil | v | v |
+| Ganti Password | v | v |
+| Absensi berbasis Lokasi GPS | v | v |
+| History Absensi Pribadi | v | v |
+| History Absensi Mahasiswa | - | v |
+| History Jadwal | - | v |
+| Export CSV Absensi | - | v |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Tech Stack
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+- **Framework** : Laravel 8.x
+- **PHP** : ^7.3 \| ^8.0
+- **Database** : MySQL
+- **Autentikasi** : JWT (firebase/php-jwt + tymon/jwt-auth)
+- **QR Code** : simplesoftwareio/simple-qrcode
+- **Export CSV** : league/csv
+- **CORS** : fruitcake/laravel-cors
+- **HTTP Client** : guzzlehttp/guzzle
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+## Instalasi
 
-## Contributing
+### Prasyarat
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- PHP >= 7.3
+- Composer
+- MySQL
+- Node.js & NPM (opsional, untuk assets)
 
-## Code of Conduct
+### Langkah-langkah
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**1. Clone repository**
+```bash
+git clone https://github.com/vikhatrivicika/final_project_laravel_absensi_pratikum.git
+cd final_project_laravel_absensi_pratikum
+```
 
-## Security Vulnerabilities
+**2. Install dependensi**
+```bash
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**3. Salin file environment**
+```bash
+cp .env.example .env
+```
 
-## License
+**4. Generate application key**
+```bash
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**5. Konfigurasi database di `.env`**
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nama_database
+DB_USERNAME=root
+DB_PASSWORD=password_anda
+```
+
+**6. Tambahkan JWT Secret Key di `.env`**
+```env
+JWT_SECRET_KEY=your_secret_key_here
+```
+
+**7. Jalankan migrasi database**
+```bash
+php artisan migrate
+```
+
+**8. Jalankan server**
+```bash
+php artisan serve
+```
+
+Server akan berjalan di `http://localhost:8000`
+
+---
+
+## API Endpoints
+
+### Auth (Publik)
+
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `POST` | `/api/register` | Registrasi akun mahasiswa |
+| `POST` | `/api/login` | Login semua role |
+
+#### Contoh Request Login
+```json
+POST /api/login
+{
+  "email": "mahasiswa@email.com",
+  "password": "password123"
+}
+```
+
+#### Contoh Response Login Berhasil
+```json
+{
+  "data": {
+    "msg": "berhasil login",
+    "email": "mahasiswa@email.com",
+    "level": "MAHASISWA",
+    "iat": 1700000000,
+    "exp": 1700007200
+  },
+  "token": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+}
+```
+
+---
+
+### Mahasiswa *(Bearer Token diperlukan)*
+
+Base URL: `/api/mahasiswa`
+
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/profil` | Lihat profil |
+| `PUT` | `/set-profile` | Update profil |
+| `POST` | `/set-password` | Ganti password |
+| `GET` | `/history-absen` | Riwayat absensi |
+| `GET` | `/before-absensi/{id}` | Info jadwal sebelum absen |
+| `POST` | `/absensi` | Submit absensi |
+
+---
+
+### Dosen *(Bearer Token diperlukan)*
+
+Base URL: `/api/dosen`
+
+| Method | Endpoint | Deskripsi |
+|--------|----------|-----------|
+| `GET` | `/profil` | Lihat profil |
+| `PUT` | `/set-profile` | Update profil |
+| `POST` | `/set-password` | Ganti password |
+| `GET` | `/history-absen` | Riwayat absensi dosen |
+| `GET` | `/history-absen-mahasiswa/{id}/{day}` | Riwayat absensi mahasiswa |
+| `GET` | `/before-absensi/{id}` | Info jadwal sebelum absen |
+| `POST` | `/absensi` | Submit absensi |
+| `GET` | `/history-jadwal` | Riwayat jadwal |
+| `GET` | `/csv/{id}` | Export CSV absensi |
+
+---
+
+## Cara Penggunaan API
+
+Setelah login, sertakan token pada setiap request sebagai header:
+
+```
+Authorization: Bearer <token_anda>
+```
+
+Token berlaku selama **2 jam** (7200 detik).
+
+---
+
+## Algoritma Validasi Lokasi
+
+Sistem menggunakan **algoritma Brute Force** untuk menentukan apakah titik koordinat GPS mahasiswa berada di dalam area laboratorium. Algoritma ini bekerja dengan cara:
+
+1. Mendefinisikan batas area lab menggunakan sekumpulan titik koordinat (polygon)
+2. Membangun persamaan garis dari setiap pasang titik batas
+3. Mengecek apakah koordinat mahasiswa memenuhi semua persamaan garis (berada di dalam polygon)
+
+Jika validasi lokasi gagal, absensi akan ditolak oleh sistem.
+
+---
+
+## Struktur Database (Tabel Utama)
+
+| Tabel | Deskripsi |
+|-------|-----------|
+| `tbl_m_user` | Data pengguna (mahasiswa, dosen, admin) |
+| `tbl_m_lab` | Data laboratorium |
+| `tbl_m_matakuliah` | Data mata kuliah |
+| `tbl_t_jadwal` | Data jadwal pratikum |
+| `tbl_t_absensi` | Data absensi |
+| `tbl_m_lokasi` | Titik koordinat batas area lab |
+| `tbl_t_log` | Log aktivitas pengguna |
+
+---
+
+## Role Pengguna
+
+| Role | Keterangan |
+|------|-----------|
+| `ADMIN` | Kelola seluruh data sistem |
+| `DOSEN` | Absensi, lihat & export rekap absensi mahasiswa |
+| `MAHASISWA` | Absensi mandiri berbasis lokasi GPS |
+
+---
+
+## Lisensi
+
+Project ini dibuat sebagai Final Project perkuliahan.
+
+---
+
+**Developer** : Vikha Tri Vicika
