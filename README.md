@@ -1,224 +1,144 @@
-# Sistem Absensi Pratikum - Final Project Laravel
+# Absensi Pratikum - Final Project Laravel
 
-REST API backend untuk sistem absensi pratikum berbasis lokasi dan QR Code, dibangun menggunakan Laravel 8 dengan autentikasi JWT.
-
----
-
-## Deskripsi
-
-Aplikasi ini merupakan sistem absensi digital untuk kegiatan pratikum di laboratorium. Sistem menggunakan **algoritma Brute Force** untuk validasi lokasi mahasiswa saat melakukan absensi — memastikan mahasiswa berada di dalam area laboratorium sebelum absensi dapat dilakukan.
+Sistem absensi praktikum berbasis **web (Laravel)** dan **mobile (Ionic)**. Admin mengelola data melalui browser, sementara mahasiswa dan dosen melakukan absensi via scan QR Code menggunakan aplikasi smartphone.
 
 ---
 
-## Fitur Utama
+## Tampilan Aplikasi
 
-| Fitur | Mahasiswa | Dosen |
-|---|:---:|:---:|
-| Login & Register | v | v |
-| Lihat Profil | v | v |
-| Edit Profil | v | v |
-| Ganti Password | v | v |
-| Absensi berbasis Lokasi GPS | v | v |
-| History Absensi Pribadi | v | v |
-| History Absensi Mahasiswa | - | v |
-| History Jadwal | - | v |
-| Export CSV Absensi | - | v |
+### 1. Admin (Browser)
+![Tampilan Admin](screenshoot/1.png)
+
+### 2. Smartphone (Ionic)
+![Tampilan Smartphone](screenshoot/2.png)
 
 ---
 
-## Tech Stack
+## Fitur
 
-- **Framework** : Laravel 8.x
-- **PHP** : ^7.3 \| ^8.0
-- **Database** : MySQL
-- **Autentikasi** : JWT (firebase/php-jwt + tymon/jwt-auth)
-- **QR Code** : simplesoftwareio/simple-qrcode
-- **Export CSV** : league/csv
-- **CORS** : fruitcake/laravel-cors
-- **HTTP Client** : guzzlehttp/guzzle
+### Admin (Web)
+- Login admin
+- Manajemen user (mahasiswa & dosen) — tambah, aktifkan/nonaktifkan, reset password
+- Manajemen lab — tambah, edit, hapus, download QR Code
+- Manajemen mata kuliah — tambah, edit, hapus
+- Manajemen jadwal — tambah, edit, hapus, aktifkan/nonaktifkan
+- Manajemen lokasi absensi
+- Lihat history absen semua user
+- Export data absensi ke CSV
+
+### Mobile (Ionic — API)
+- Login mahasiswa & dosen
+- Profil & ubah password
+- Scan QR Code untuk absensi
+- History absensi pribadi
+- Dosen: lihat history absen mahasiswa per jadwal, export CSV
+
+---
+
+## Teknologi
+
+| Layer | Stack |
+|-------|-------|
+| Backend | Laravel 8, PHP 7.3 / 8.0 |
+| Auth API | JWT (tymon/jwt-auth) |
+| Auth Web | Session (middleware admin) |
+| Database | MySQL |
+| QR Code | simplesoftwareio/simple-qrcode |
+| CSV Export | league/csv |
+| Mobile | Ionic (konsumsi REST API) |
 
 ---
 
 ## Instalasi
 
 ### Prasyarat
-
 - PHP >= 7.3
 - Composer
 - MySQL
-- Node.js & NPM (opsional, untuk assets)
+- Node.js & NPM
 
 ### Langkah-langkah
 
-**1. Clone repository**
 ```bash
-git clone https://github.com/vikhatrivicika/final_project_laravel_absensi_pratikum.git
-cd final_project_laravel_absensi_pratikum
-```
+# 1. Clone repository
+git clone <url-repo>
+cd FINAL-PROJECT-LARAVEL_FIX
 
-**2. Install dependensi**
-```bash
+# 2. Install dependensi
 composer install
-```
+npm install
 
-**3. Salin file environment**
-```bash
+# 3. Salin file environment
 cp .env.example .env
-```
 
-**4. Generate application key**
-```bash
+# 4. Generate application key
 php artisan key:generate
-```
 
-**5. Konfigurasi database di `.env`**
-```env
+# 5. Generate JWT secret
+php artisan jwt:secret
+
+# 6. Konfigurasi database di .env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=nama_database
 DB_USERNAME=root
-DB_PASSWORD=password_anda
-```
+DB_PASSWORD=
 
-**6. Tambahkan JWT Secret Key di `.env`**
-```env
-JWT_SECRET_KEY=your_secret_key_here
-```
-
-**7. Jalankan migrasi database**
-```bash
+# 7. Jalankan migrasi & seeder
 php artisan migrate
-```
+php artisan db:seed
 
-**8. Jalankan server**
-```bash
+# 8. Build assets
+npm run dev
+
+# 9. Jalankan server
 php artisan serve
 ```
 
-Server akan berjalan di `http://localhost:8000`
+Akses admin di: `http://localhost:8000`
 
 ---
 
-## API Endpoints
+## Struktur API
+
+Base URL: `/api`
 
 ### Auth (Publik)
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| POST | `/api/register` | Register user baru |
+| POST | `/api/login` | Login mahasiswa/dosen |
 
-| Method | Endpoint | Deskripsi |
-|--------|----------|-----------|
-| `POST` | `/api/register` | Registrasi akun mahasiswa |
-| `POST` | `/api/login` | Login semua role |
+### Mahasiswa (JWT required)
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| GET | `/api/mahasiswa/profil` | Lihat profil |
+| PUT | `/api/mahasiswa/set-profile` | Update profil |
+| POST | `/api/mahasiswa/set-password` | Ganti password |
+| GET | `/api/mahasiswa/history-absen` | History absensi |
+| GET | `/api/mahasiswa/before-absensi/{id}` | Info sebelum absen |
+| POST | `/api/mahasiswa/absensi` | Lakukan absensi |
 
-#### Contoh Request Login
-```json
-POST /api/login
-{
-  "email": "mahasiswa@email.com",
-  "password": "password123"
-}
-```
-
-#### Contoh Response Login Berhasil
-```json
-{
-  "data": {
-    "msg": "berhasil login",
-    "email": "mahasiswa@email.com",
-    "level": "MAHASISWA",
-    "iat": 1700000000,
-    "exp": 1700007200
-  },
-  "token": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
-}
-```
-
----
-
-### Mahasiswa *(Bearer Token diperlukan)*
-
-Base URL: `/api/mahasiswa`
-
-| Method | Endpoint | Deskripsi |
-|--------|----------|-----------|
-| `GET` | `/profil` | Lihat profil |
-| `PUT` | `/set-profile` | Update profil |
-| `POST` | `/set-password` | Ganti password |
-| `GET` | `/history-absen` | Riwayat absensi |
-| `GET` | `/before-absensi/{id}` | Info jadwal sebelum absen |
-| `POST` | `/absensi` | Submit absensi |
+### Dosen (JWT required)
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| GET | `/api/dosen/profil` | Lihat profil |
+| PUT | `/api/dosen/set-profile` | Update profil |
+| POST | `/api/dosen/set-password` | Ganti password |
+| GET | `/api/dosen/history-absen` | History absensi dosen |
+| GET | `/api/dosen/history-absen-mahasiswa/{id}/{day}` | History absen mahasiswa |
+| GET | `/api/dosen/before-absensi/{id}` | Info sebelum absen |
+| POST | `/api/dosen/absensi` | Lakukan absensi |
+| GET | `/api/dosen/history-jadwal` | Daftar jadwal |
+| GET | `/api/dosen/csv/{id}` | Export CSV mahasiswa |
 
 ---
 
-### Dosen *(Bearer Token diperlukan)*
+## Kelompok
 
-Base URL: `/api/dosen`
-
-| Method | Endpoint | Deskripsi |
-|--------|----------|-----------|
-| `GET` | `/profil` | Lihat profil |
-| `PUT` | `/set-profile` | Update profil |
-| `POST` | `/set-password` | Ganti password |
-| `GET` | `/history-absen` | Riwayat absensi dosen |
-| `GET` | `/history-absen-mahasiswa/{id}/{day}` | Riwayat absensi mahasiswa |
-| `GET` | `/before-absensi/{id}` | Info jadwal sebelum absen |
-| `POST` | `/absensi` | Submit absensi |
-| `GET` | `/history-jadwal` | Riwayat jadwal |
-| `GET` | `/csv/{id}` | Export CSV absensi |
+**Kelompok 3 IF21E**
 
 ---
 
-## Cara Penggunaan API
-
-Setelah login, sertakan token pada setiap request sebagai header:
-
-```
-Authorization: Bearer <token_anda>
-```
-
-Token berlaku selama **2 jam** (7200 detik).
-
----
-
-## Algoritma Validasi Lokasi
-
-Sistem menggunakan **algoritma Brute Force** untuk menentukan apakah titik koordinat GPS mahasiswa berada di dalam area laboratorium. Algoritma ini bekerja dengan cara:
-
-1. Mendefinisikan batas area lab menggunakan sekumpulan titik koordinat (polygon)
-2. Membangun persamaan garis dari setiap pasang titik batas
-3. Mengecek apakah koordinat mahasiswa memenuhi semua persamaan garis (berada di dalam polygon)
-
-Jika validasi lokasi gagal, absensi akan ditolak oleh sistem.
-
----
-
-## Struktur Database (Tabel Utama)
-
-| Tabel | Deskripsi |
-|-------|-----------|
-| `tbl_m_user` | Data pengguna (mahasiswa, dosen, admin) |
-| `tbl_m_lab` | Data laboratorium |
-| `tbl_m_matakuliah` | Data mata kuliah |
-| `tbl_t_jadwal` | Data jadwal pratikum |
-| `tbl_t_absensi` | Data absensi |
-| `tbl_m_lokasi` | Titik koordinat batas area lab |
-| `tbl_t_log` | Log aktivitas pengguna |
-
----
-
-## Role Pengguna
-
-| Role | Keterangan |
-|------|-----------|
-| `ADMIN` | Kelola seluruh data sistem |
-| `DOSEN` | Absensi, lihat & export rekap absensi mahasiswa |
-| `MAHASISWA` | Absensi mandiri berbasis lokasi GPS |
-
----
-
-## Lisensi
-
-Project ini dibuat sebagai Final Project perkuliahan.
-
----
-
-**Developer** : Vikha Tri Vicika
+> Designed by IF21E
